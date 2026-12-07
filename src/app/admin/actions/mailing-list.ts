@@ -195,8 +195,7 @@ export async function addWebsiteUsersToMailingList(): Promise<{
       INSERT INTO mailing_list_subscribers (name, email, source)
       SELECT u.name, LOWER(u.email), 'website'
       FROM users u
-      WHERE u.role = 'user'
-        AND u.approved = true
+      WHERE u.approved = true
         AND NOT EXISTS (
           SELECT 1 FROM mailing_list_subscribers m
           WHERE LOWER(m.email) = LOWER(u.email)

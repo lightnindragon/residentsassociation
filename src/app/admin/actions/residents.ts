@@ -154,11 +154,20 @@ export async function approveResident(userId: string): Promise<{ ok: boolean }> 
 
 export async function updateResident(
   userId: string,
-  data: { name: string; email: string; forum_username: string; forum_town: string; admin_notes: string; address?: string }
+  data: {
+    name: string;
+    email: string;
+    forum_username: string;
+    forum_town: string;
+    admin_notes: string;
+    address?: string;
+    notify_new_blog?: boolean;
+  }
 ): Promise<{ ok: boolean }> {
   try {
     await requireAdminRole();
     const sql = getSql();
+    const notify = data.notify_new_blog !== false;
     await sql`
       UPDATE users SET
         name = ${data.name.trim()},
@@ -167,10 +176,12 @@ export async function updateResident(
         forum_town = ${data.forum_town.trim() || null},
         admin_notes = ${data.admin_notes.trim() || null},
         address = ${data.address?.trim() || null},
+        notify_new_blog = ${notify},
         updated_at = NOW()
-      WHERE id = ${userId}::uuid AND role = 'user'
+      WHERE id = ${userId}::uuid
     `;
     revalidatePath("/admin/residents");
+    revalidatePath("/admin/news-updates");
     return { ok: true };
   } catch {
     return { ok: false };
@@ -188,7 +199,7 @@ export async function resetResidentPassword(
     const sql = getSql();
     await sql`
       UPDATE users SET password_hash = ${hash}, updated_at = NOW()
-      WHERE id = ${userId}::uuid AND role = 'user'
+      WHERE id = ${userId}::uuid
     `;
     return { ok: true };
   } catch {

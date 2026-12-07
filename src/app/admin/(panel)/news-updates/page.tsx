@@ -25,7 +25,8 @@ export default async function AdminNewsUpdatesPage({
       users = (await sql`
         SELECT id, name, email, approved, created_at
         FROM users
-        WHERE role = 'user' AND notify_new_blog = true
+        WHERE notify_new_blog = true
+          AND role IN ('user', 'admin')
         ORDER BY name ASC NULLS LAST, email ASC
         LIMIT 500
       `) as typeof users;
@@ -33,7 +34,8 @@ export default async function AdminNewsUpdatesPage({
       users = (await sql`
         SELECT id, name, email, approved, created_at
         FROM users
-        WHERE role = 'user' AND notify_new_blog = false
+        WHERE notify_new_blog = false
+          AND role IN ('user', 'admin')
         ORDER BY name ASC NULLS LAST, email ASC
         LIMIT 500
       `) as typeof users;
@@ -64,9 +66,8 @@ export default async function AdminNewsUpdatesPage({
         News &amp; Updates Email Preferences
       </h1>
       <p className="mt-1 text-[var(--color-muted)]">
-        Residents who have opted in or out of site update emails (new news, planning applications, and
-        events). Only accounts with role <strong>user</strong> are listed; approved members are who receive
-        sends.
+        Residents who have opted in or out of site update emails (news, planning, agendas, minutes,
+        and events). Committee admins who opted in are included and still receive those emails.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">

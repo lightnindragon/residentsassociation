@@ -10,14 +10,17 @@ export default async function AdminResidentsPage() {
     forum_username: string | null;
     forum_town: string | null;
     approved: boolean;
+    role: string;
+    notify_new_blog: boolean;
     created_at: string;
   };
   let users: Row[] = [];
   try {
     const sql = getSql();
     users = (await sql`
-      SELECT id, name, email, forum_username, forum_town, approved, created_at
-      FROM users WHERE role = 'user'
+      SELECT id, name, email, forum_username, forum_town, approved, role, notify_new_blog, created_at
+      FROM users
+      WHERE role IN ('user', 'admin')
       ORDER BY approved ASC, created_at DESC
     `) as Row[];
   } catch {
@@ -30,7 +33,8 @@ export default async function AdminResidentsPage() {
         <div>
           <h1 className="font-heading text-2xl font-semibold">Residents</h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
-            Approve sign-ups, edit forum names, and add admin notes.
+            Approve sign-ups, edit forum names, and add admin notes. Committee admins stay on this
+            list as well as under Administrators.
           </p>
         </div>
         <Link
@@ -49,13 +53,15 @@ export default async function AdminResidentsPage() {
               <th className="py-2 text-left">Forum name</th>
               <th className="py-2 text-left">Town</th>
               <th className="py-2 text-left">Status</th>
+              <th className="py-2 text-left">Role</th>
+              <th className="py-2 text-left">Emails</th>
               <th className="py-2 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-[var(--color-muted)]">
+                <td colSpan={8} className="py-8 text-center text-[var(--color-muted)]">
                   No Residents yet.
                 </td>
               </tr>
@@ -72,6 +78,12 @@ export default async function AdminResidentsPage() {
                     ) : (
                       <span className="text-amber-600 dark:text-amber-400">Pending</span>
                     )}
+                  </td>
+                  <td className="py-2 text-[var(--color-muted)]">
+                    {u.role === "admin" ? "Admin" : "Resident"}
+                  </td>
+                  <td className="py-2 text-[var(--color-muted)]">
+                    {u.notify_new_blog ? "On" : "Off"}
                   </td>
                   <td className="py-2 text-right">
                     {!u.approved && <ApproveResidentButton userId={u.id} />}

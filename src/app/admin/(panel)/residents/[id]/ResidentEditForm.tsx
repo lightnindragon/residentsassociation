@@ -20,6 +20,8 @@ export function ResidentEditForm({
     address: string | null;
     banned: boolean;
     banned_until?: Date | null;
+    role?: string;
+    notify_new_blog?: boolean;
   };
 }) {
   const router = useRouter();
@@ -38,6 +40,7 @@ export function ResidentEditForm({
         forum_town: String(fd.get("forum_town") ?? ""),
         admin_notes: String(fd.get("admin_notes") ?? ""),
         address: String(fd.get("address") ?? ""),
+        notify_new_blog: fd.get("notify_new_blog") === "1",
       });
       if (res.ok) {
         toast.success("Saved.");
@@ -66,6 +69,21 @@ export function ResidentEditForm({
           defaultValue={user.forum_username ?? ""}
         />
         <Input label="Forum town" name="forum_town" defaultValue={user.forum_town ?? ""} />
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="notify_new_blog"
+            value="1"
+            defaultChecked={user.notify_new_blog !== false}
+            className="mt-0.5"
+          />
+          <span>
+            Email news and updates
+            <span className="mt-0.5 block text-xs text-[var(--color-muted)]">
+              Same emails as other residents: news, planning, agendas, minutes, and events.
+            </span>
+          </span>
+        </label>
         <div>
           <label className="block text-sm font-medium">Admin notes (internal)</label>
           <textarea
@@ -125,6 +143,7 @@ export function ResidentEditForm({
           </Button>
         </div>
       </div>
+      {user.role !== "admin" && (
       <div className="border-t border-[var(--color-border)] pt-6">
         <h2 className="font-heading text-sm font-semibold">Forum / Site Access</h2>
         {user.banned && user.banned_until ? (
@@ -173,6 +192,7 @@ export function ResidentEditForm({
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

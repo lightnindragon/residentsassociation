@@ -24,13 +24,14 @@ export default async function EditResidentPage({
     banned: boolean;
     banned_until: Date | null;
     role: string;
+    notify_new_blog: boolean;
   };
   let user: Row | null = null;
   try {
     const sql = getSql();
     const rows = await sql`
-      SELECT id, name, email, forum_username, forum_town, admin_notes, address, approved, banned, banned_until, role
-      FROM users WHERE id = ${id}::uuid AND role = 'user' LIMIT 1
+      SELECT id, name, email, forum_username, forum_town, admin_notes, address, approved, banned, banned_until, role, notify_new_blog
+      FROM users WHERE id = ${id}::uuid AND role IN ('user', 'admin') LIMIT 1
     `;
     user = (rows[0] as Row) ?? null;
   } catch {
@@ -49,14 +50,24 @@ export default async function EditResidentPage({
       <h1 className="mt-4 font-heading text-2xl font-semibold">Edit Resident</h1>
       <p className="mt-1 text-sm text-[var(--color-muted)]">
         {user.email} · {user.approved ? "Approved" : "Pending"}
+        {user.role === "admin" ? " · Admin" : ""}
         {user.banned ? " · Banned" : ""}
       </p>
       <ResidentEditForm user={user} />
-      {canMakeAdmin && (
+      {canMakeAdmin && user.role === "user" && (
         <div className="mt-8 max-w-lg border-t border-[var(--color-border)] pt-6">
           <h2 className="font-heading text-sm font-semibold">Administrator access</h2>
           <MakeAdminForm userId={user.id} canAssignDev={access?.role === "dev"} />
         </div>
+      )}
+      {user.role === "admin" && (
+        <p className="mt-8 max-w-lg text-sm text-[var(--color-muted)]">
+          This resident is also an administrator. Permissions are managed on{" "}
+          <Link href="/admin/admins" className="text-[var(--color-primary)] hover:underline">
+            Administrators
+          </Link>
+          .
+        </p>
       )}
     </div>
   );

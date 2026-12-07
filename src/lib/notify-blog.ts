@@ -53,7 +53,7 @@ async function notifyNewsOptInSubscribers(params: {
   const sql = getSql();
   const users = await sql`
     SELECT id, email, name FROM users
-    WHERE role = 'user' AND approved = true AND notify_new_blog = true
+    WHERE approved = true AND notify_new_blog = true AND banned = false
   `;
 
   const list = users as Array<{ email: string; name: string }>;
